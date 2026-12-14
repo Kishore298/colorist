@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Build outputs
+client/dist/
+dist/
+deploy/
+
+# Media uploads & incoming (stored outside app in prod, ignored in dev)
+media/
+server/media/
+uploads/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

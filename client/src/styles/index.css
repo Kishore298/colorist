@@ -1,0 +1,97 @@
+@import './fonts.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --suite-bg: #08080a;
+  --suite-surface: #101013;
+  --suite-raised: #16161a;
+  --suite-hairline: rgba(255, 255, 255, 0.08);
+  --suite-text: #ece8e1;
+  --suite-muted: #8c8780;
+  --suite-accent: #c9954a;
+  --suite-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --suite-duration-fast: 0.6s;
+  --suite-duration-base: 0.8s;
+  --suite-duration-slow: 1.2s;
+}
+
+@layer base {
+  html {
+    background-color: var(--suite-bg);
+    color: var(--suite-text);
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--suite-bg);
+    color: var(--suite-text);
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--suite-accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .suite-container {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .suite-grid {
+    @apply grid grid-cols-4 gap-4 sm:grid-cols-8 lg:grid-cols-12 lg:gap-6;
+  }
+
+  .suite-hairline {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .suite-micro-label {
+    @apply font-mono text-[11px] uppercase tracking-[0.2em] text-suite-muted;
+  }
+
+  .suite-display {
+    @apply font-display font-light tracking-[-0.02em] text-suite-text;
+  }
+}
+
+/* Skip to content link */
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  background: var(--suite-raised);
+  color: var(--suite-text);
+  border: 1px solid var(--suite-accent);
+  padding: 10px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: top 0.2s ease;
+}
+
+.skip-to-content:focus {
+  top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

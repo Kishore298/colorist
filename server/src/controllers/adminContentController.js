@@ -36,6 +36,17 @@ export const projectSchema = z.object({
   gallery: z.array(z.string().trim().min(1)).optional().default([]),
   videoAsset: objectIdOrNull,
   previewClip: objectIdOrNull,
+  restoration: z
+    .object({
+      beforeImage: objectIdOrNull,
+      afterImage: objectIdOrNull,
+      beforeLabel: z.string().trim().max(80).optional().default('Archival Scan'),
+      afterLabel: z.string().trim().max(80).optional().default('Restored Master'),
+      summary: z.string().trim().max(2000).optional().default(''),
+      notes: z.array(z.string().trim().min(1).max(300)).optional().default([])
+    })
+    .optional()
+    .default({}),
   externalLinks: z
     .object({
       imdb: z.string().trim().max(400).optional().default(''),
@@ -210,7 +221,7 @@ export async function getAdminOverview(_req, res) {
   ] = await Promise.all([
     Project.countDocuments({ deletedAt: null }),
     Project.countDocuments({ deletedAt: null, status: 'published' }),
-    Enquiry.countDocuments({ status: 'new' }),
+    Enquiry.countDocuments({ status: 'unread' }),
     Enquiry.countDocuments(),
     MediaAsset.countDocuments(),
     BeforeAfter.countDocuments(),
@@ -272,6 +283,8 @@ export async function listAdminProjects(req, res) {
     .populate('gallery')
     .populate('videoAsset')
     .populate('previewClip')
+    .populate('restoration.beforeImage')
+    .populate('restoration.afterImage')
     .populate('seo.ogImage')
     .lean();
 
@@ -285,6 +298,8 @@ export async function getAdminProject(req, res) {
     .populate('gallery')
     .populate('videoAsset')
     .populate('previewClip')
+    .populate('restoration.beforeImage')
+    .populate('restoration.afterImage')
     .populate('seo.ogImage')
     .lean();
 

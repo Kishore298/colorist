@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { apiRequest } from '../../lib/api.js';
 import { useAdmin } from '../AdminContext.jsx';
+import AdminModal from '../components/AdminModal.jsx';
 import SortableList from '../components/SortableList.jsx';
 
 export default function AdminPipelineTestimonialsPage() {
@@ -73,7 +74,7 @@ export default function AdminPipelineTestimonialsPage() {
           <button
             type="button"
             onClick={() => setEditingStep({ title: '', description: '' })}
-            className="inline-flex items-center gap-2 border border-suite-accent bg-suite-accent/15 px-4 py-2 font-mono text-[11px] uppercase text-suite-text"
+            className="inline-flex items-center gap-2 border border-suite-accent bg-suite-accent/15 px-4 py-2 font-mono text-[11px] uppercase text-suite-text hover:bg-suite-accent/25"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Step</span>
@@ -105,7 +106,7 @@ export default function AdminPipelineTestimonialsPage() {
                 <button
                   type="button"
                   onClick={() => setEditingStep(step)}
-                  className="border border-suite-hairline px-3 py-1 font-mono text-[10px] uppercase text-suite-text"
+                  className="border border-suite-hairline px-3 py-1 font-mono text-[10px] uppercase text-suite-text hover:border-suite-accent"
                 >
                   Edit
                 </button>
@@ -146,7 +147,7 @@ export default function AdminPipelineTestimonialsPage() {
                 status: 'published'
               })
             }
-            className="inline-flex items-center gap-2 border border-suite-accent bg-suite-accent/15 px-4 py-2 font-mono text-[11px] uppercase text-suite-text"
+            className="inline-flex items-center gap-2 border border-suite-accent bg-suite-accent/15 px-4 py-2 font-mono text-[11px] uppercase text-suite-text hover:bg-suite-accent/25"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Quote</span>
@@ -185,7 +186,7 @@ export default function AdminPipelineTestimonialsPage() {
                   <button
                     type="button"
                     onClick={() => setEditingQuote(q)}
-                    className="border border-suite-hairline px-3 py-1 font-mono text-[10px] uppercase text-suite-text"
+                    className="border border-suite-hairline px-3 py-1 font-mono text-[10px] uppercase text-suite-text hover:border-suite-accent"
                   >
                     Edit
                   </button>
@@ -209,136 +210,132 @@ export default function AdminPipelineTestimonialsPage() {
         )}
       </section>
 
-      {/* Modals */}
-      {editingStep ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-suite-bg/90 p-4"
-        >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveStepMut.mutate({
-                title: editingStep.title,
-                description: editingStep.description
-              });
-            }}
-            className="w-full max-w-lg space-y-4 border border-suite-hairline bg-suite-surface p-6"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-2xl text-suite-text">Pipeline Step</h3>
-              <button type="button" onClick={() => setEditingStep(null)}>
-                <X className="h-5 w-5 text-suite-muted" />
-              </button>
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Step title"
-              value={editingStep.title}
-              onChange={(e) => setEditingStep({ ...editingStep, title: e.target.value })}
-              className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
-            />
-            <textarea
-              rows={3}
-              placeholder="Description"
-              value={editingStep.description}
-              onChange={(e) =>
-                setEditingStep({ ...editingStep, description: e.target.value })
-              }
-              className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
-            />
-            <button
-              type="submit"
-              className="border border-suite-accent bg-suite-accent/20 px-5 py-2 font-mono text-[11px] uppercase text-suite-text"
-            >
-              Save Step
-            </button>
-          </form>
-        </div>
-      ) : null}
-
-      {editingQuote ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-suite-bg/90 p-4"
-        >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveQuoteMut.mutate({
-                name: editingQuote.name,
-                role: editingQuote.role,
-                project: editingQuote.project,
-                quote: editingQuote.quote,
-                status: editingQuote.status
-              });
-            }}
-            className="w-full max-w-lg space-y-4 border border-suite-hairline bg-suite-surface p-6"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-2xl text-suite-text">Testimonial</h3>
-              <button type="button" onClick={() => setEditingQuote(null)}>
-                <X className="h-5 w-5 text-suite-muted" />
-              </button>
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Name (e.g. DOP / Director)"
-              value={editingQuote.name}
-              onChange={(e) => setEditingQuote({ ...editingQuote, name: e.target.value })}
-              className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
-            />
-            <div className="grid grid-cols-2 gap-3">
+      <AdminModal
+        open={Boolean(editingStep)}
+        title={editingStep?._id ? 'Edit Pipeline Step' : 'New Pipeline Step'}
+        onClose={() => setEditingStep(null)}
+        submitLabel="Save Step"
+        submitting={saveStepMut.isPending}
+        maxWidthClass="max-w-lg"
+        onSubmit={(e) => {
+          e.preventDefault();
+          saveStepMut.mutate({
+            title: editingStep.title,
+            description: editingStep.description
+          });
+        }}
+      >
+        {editingStep ? (
+          <>
+            <div>
+              <label className="suite-micro-label mb-1.5 block">Stage Title *</label>
               <input
                 type="text"
-                placeholder="Role (e.g. Cinematographer)"
-                value={editingQuote.role}
-                onChange={(e) => setEditingQuote({ ...editingQuote, role: e.target.value })}
-                className="border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                required
+                placeholder="e.g. Online conform"
+                value={editingStep.title}
+                onChange={(e) => setEditingStep({ ...editingStep, title: e.target.value })}
+                className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
               />
-              <input
-                type="text"
-                placeholder="Project"
-                value={editingQuote.project}
+            </div>
+            <div>
+              <label className="suite-micro-label mb-1.5 block">Description</label>
+              <textarea
+                rows={4}
+                placeholder="Stage details..."
+                value={editingStep.description}
                 onChange={(e) =>
-                  setEditingQuote({ ...editingQuote, project: e.target.value })
+                  setEditingStep({ ...editingStep, description: e.target.value })
                 }
-                className="border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
               />
             </div>
-            <textarea
-              rows={4}
-              required
-              placeholder="Quote"
-              value={editingQuote.quote}
-              onChange={(e) => setEditingQuote({ ...editingQuote, quote: e.target.value })}
-              className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
-            />
-            <div className="flex items-center justify-between">
+          </>
+        ) : null}
+      </AdminModal>
+
+      <AdminModal
+        open={Boolean(editingQuote)}
+        title={editingQuote?._id ? 'Edit Testimonial' : 'Add Testimonial'}
+        onClose={() => setEditingQuote(null)}
+        submitLabel="Save Quote"
+        submitting={saveQuoteMut.isPending}
+        maxWidthClass="max-w-lg"
+        onSubmit={(e) => {
+          e.preventDefault();
+          saveQuoteMut.mutate({
+            name: editingQuote.name,
+            role: editingQuote.role,
+            project: editingQuote.project,
+            quote: editingQuote.quote,
+            status: editingQuote.status
+          });
+        }}
+      >
+        {editingQuote ? (
+          <>
+            <div>
+              <label className="suite-micro-label mb-1.5 block">Collaborator Name *</label>
+              <input
+                type="text"
+                required
+                placeholder="Name"
+                value={editingQuote.name}
+                onChange={(e) => setEditingQuote({ ...editingQuote, name: e.target.value })}
+                className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="suite-micro-label mb-1.5 block">Role</label>
+                <input
+                  type="text"
+                  placeholder="Cinematographer / Director"
+                  value={editingQuote.role}
+                  onChange={(e) => setEditingQuote({ ...editingQuote, role: e.target.value })}
+                  className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                />
+              </div>
+              <div>
+                <label className="suite-micro-label mb-1.5 block">Project</label>
+                <input
+                  type="text"
+                  placeholder="Project title"
+                  value={editingQuote.project}
+                  onChange={(e) =>
+                    setEditingQuote({ ...editingQuote, project: e.target.value })
+                  }
+                  className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="suite-micro-label mb-1.5 block">Quote *</label>
+              <textarea
+                rows={4}
+                required
+                placeholder="Collaborator quote..."
+                value={editingQuote.quote}
+                onChange={(e) => setEditingQuote({ ...editingQuote, quote: e.target.value })}
+                className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-sm text-suite-text"
+              />
+            </div>
+            <div>
+              <label className="suite-micro-label mb-1.5 block">Status</label>
               <select
                 value={editingQuote.status}
                 onChange={(e) =>
                   setEditingQuote({ ...editingQuote, status: e.target.value })
                 }
-                className="border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
               >
                 <option value="published">Published</option>
                 <option value="draft">Draft</option>
               </select>
-              <button
-                type="submit"
-                className="border border-suite-accent bg-suite-accent/20 px-5 py-2 font-mono text-[11px] uppercase text-suite-text"
-              >
-                Save Quote
-              </button>
             </div>
-          </form>
-        </div>
-      ) : null}
+          </>
+        ) : null}
+      </AdminModal>
     </div>
   );
 }

@@ -41,6 +41,14 @@ const projectSchema = new mongoose.Schema(
     gallery: [{ type: mongoose.Schema.Types.ObjectId, ref: 'MediaAsset' }],
     videoAsset: { type: mongoose.Schema.Types.ObjectId, ref: 'MediaAsset', default: null },
     previewClip: { type: mongoose.Schema.Types.ObjectId, ref: 'MediaAsset', default: null },
+    restoration: {
+      beforeImage: { type: mongoose.Schema.Types.ObjectId, ref: 'MediaAsset', default: null },
+      afterImage: { type: mongoose.Schema.Types.ObjectId, ref: 'MediaAsset', default: null },
+      beforeLabel: { type: String, trim: true, default: 'Archival Scan' },
+      afterLabel: { type: String, trim: true, default: 'Restored Master' },
+      summary: { type: String, trim: true, default: '' },
+      notes: { type: [String], default: [] }
+    },
     externalLinks: {
       imdb: { type: String, trim: true, default: '' },
       youtube: { type: String, trim: true, default: '' },

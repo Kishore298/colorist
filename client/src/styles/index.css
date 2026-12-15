@@ -94,4 +94,30 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  .suite-marquee-track {
+    animation: none !important;
+    flex-wrap: wrap;
+    width: auto !important;
+  }
+}
+
+@keyframes suite-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.suite-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: suite-marquee 32s linear infinite;
+}
+
+.suite-marquee-wrap:hover .suite-marquee-track,
+.suite-marquee-wrap:focus-within .suite-marquee-track {
+  animation-play-state: paused;
 }

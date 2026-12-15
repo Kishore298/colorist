@@ -3,7 +3,6 @@ import {
   BellOff,
   ExternalLink,
   Film,
-  FolderOpen,
   GitBranch,
   Home,
   Inbox,
@@ -28,7 +27,6 @@ const NAV_ITEMS = [
   { to: '/admin/about', label: 'About & Toolkit', icon: User },
   { to: '/admin/pipeline', label: 'Pipeline & Quotes', icon: GitBranch },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
-  { to: '/admin/media', label: 'Media Library', icon: FolderOpen },
   { to: '/admin/settings', label: 'Site Settings', icon: Settings }
 ];
 
@@ -165,7 +163,7 @@ export default function AdminLayout() {
               className="inline-flex items-center gap-2 border border-suite-hairline bg-suite-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-suite-text hover:border-suite-accent"
             >
               <Inbox className="h-3.5 w-3.5" />
-              <span>{unreadEnquiries} New</span>
+              <span>{unreadEnquiries} Unread</span>
             </Link>
           </div>
         </header>

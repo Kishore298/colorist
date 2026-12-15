@@ -39,11 +39,11 @@ export async function createEnquiry(req, res) {
     phone,
     projectType,
     message,
-    status: 'new',
+    status: 'unread',
     ipHash: hashIp(req.ip)
   });
 
-  const unreadCount = await Enquiry.countDocuments({ status: 'new' });
+  const unreadCount = await Enquiry.countDocuments({ status: 'unread' });
 
   // 1. Real-time in-app notification via Socket.IO
   emitAdminNotification('enquiry:new', {

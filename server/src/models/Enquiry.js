@@ -10,8 +10,8 @@ const enquirySchema = new mongoose.Schema(
     notes: { type: String, trim: true, default: '' },
     status: {
       type: String,
-      enum: ['new', 'read', 'replied', 'archived'],
-      default: 'new',
+      enum: ['unread', 'read', 'archived'],
+      default: 'unread',
       index: true
     },
     ipHash: { type: String, default: '' }

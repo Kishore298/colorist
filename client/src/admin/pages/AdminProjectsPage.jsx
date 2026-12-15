@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
+import { Eye, Plus, RotateCcw, Star, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../../lib/api.js';
 import { useAdmin } from '../AdminContext.jsx';
+import AdminModal from '../components/AdminModal.jsx';
 import MediaField from '../components/MediaField.jsx';
-import MediaPickerModal from '../components/MediaPickerModal.jsx';
 import SortableList from '../components/SortableList.jsx';
 import { useUnsavedWarning } from '../hooks/useUnsavedWarning.js';
 
@@ -44,8 +44,14 @@ function emptyProjectForm() {
     poster: null,
     heroStill: null,
     gallery: [],
-    videoAsset: null,
-    previewClip: null,
+    restoration: {
+      beforeImage: null,
+      afterImage: null,
+      beforeLabel: 'Archival Scan',
+      afterLabel: 'Restored Master',
+      summary: '',
+      notes: []
+    },
     externalLinks: { imdb: '', youtube: '', other: [] },
     featured: false,
     status: 'draft',
@@ -63,11 +69,11 @@ export default function AdminProjectsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [showDeleted, setShowDeleted] = useState(false);
 
-  const [editingId, setEditingId] = useState(null); // null = closed, 'new' = create, id = edit
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyProjectForm);
   const [slugTouched, setSlugTouched] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [galleryPickerOpen, setGalleryPickerOpen] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
 
   useUnsavedWarning(Boolean(editingId) && dirty);
 
@@ -112,8 +118,14 @@ export default function AdminProjectsPage() {
       poster: proj.poster || null,
       heroStill: proj.heroStill || null,
       gallery: proj.gallery || [],
-      videoAsset: proj.videoAsset || null,
-      previewClip: proj.previewClip || null,
+      restoration: {
+        beforeImage: proj.restoration?.beforeImage || null,
+        afterImage: proj.restoration?.afterImage || null,
+        beforeLabel: proj.restoration?.beforeLabel || 'Archival Scan',
+        afterLabel: proj.restoration?.afterLabel || 'Restored Master',
+        summary: proj.restoration?.summary || '',
+        notes: proj.restoration?.notes || []
+      },
       externalLinks: {
         imdb: proj.externalLinks?.imdb || '',
         youtube: proj.externalLinks?.youtube || '',
@@ -172,14 +184,49 @@ export default function AdminProjectsPage() {
       poster: form.poster?._id || null,
       heroStill: form.heroStill?._id || null,
       gallery: (form.gallery || []).map((g) => g._id),
-      videoAsset: form.videoAsset?._id || null,
-      previewClip: form.previewClip?._id || null,
+      videoAsset: null,
+      previewClip: null,
+      restoration: {
+        beforeImage: form.restoration?.beforeImage?._id || null,
+        afterImage: form.restoration?.afterImage?._id || null,
+        beforeLabel: form.restoration?.beforeLabel || 'Archival Scan',
+        afterLabel: form.restoration?.afterLabel || 'Restored Master',
+        summary: form.restoration?.summary || '',
+        notes: (form.restoration?.notes || []).map((n) => n.trim()).filter(Boolean)
+      },
       seo: {
         ...form.seo,
         ogImage: form.seo?.ogImage?._id || null
       }
     };
     saveMutation.mutate(payload);
+  };
+
+  const handleGalleryUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setUploadingGallery(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await apiRequest('/api/admin/media/image', { method: 'POST', body: fd });
+        if (res?.asset) uploaded.push(res.asset);
+      }
+      if (uploaded.length > 0) {
+        updateField('gallery', [...form.gallery, ...uploaded]);
+        addToast({
+          tone: 'accent',
+          title: `Uploaded ${uploaded.length} still(s)`
+        });
+      }
+    } catch (err) {
+      addToast({ tone: 'error', title: 'Gallery upload failed', description: err.message });
+    } finally {
+      setUploadingGallery(false);
+      e.target.value = '';
+    }
   };
 
   const toggleFeatured = async (proj) => {
@@ -393,47 +440,31 @@ export default function AdminProjectsPage() {
         />
       )}
 
-      {/* Editor Modal */}
-      {editingId ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-suite-bg/90 p-4 backdrop-blur-md"
-        >
-          <form
-            onSubmit={handleSave}
-            className="flex max-h-[92vh] w-full max-w-4xl flex-col border border-suite-hairline bg-suite-surface"
-          >
-            <div className="flex items-center justify-between border-b border-suite-hairline px-6 py-4">
-              <h2 className="font-display text-2xl text-suite-text">
-                {editingId === 'new' ? 'Create Project' : `Edit — ${form.title}`}
-              </h2>
-              <div className="flex items-center gap-3">
-                {editingId !== 'new' && form.slug ? (
-                  <a
-                    href={`/work/${form.slug}?preview=1`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 border border-suite-hairline px-3 py-1.5 font-mono text-[10px] uppercase text-suite-accent hover:border-suite-accent"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>Preview</span>
-                  </a>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (dirty && !window.confirm('Discard unsaved changes?')) return;
-                    setEditingId(null);
-                  }}
-                  className="text-suite-muted hover:text-suite-text"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 space-y-6 overflow-y-auto p-6">
+      <AdminModal
+        open={Boolean(editingId)}
+        title={editingId === 'new' ? 'Create Project' : `Edit — ${form.title}`}
+        maxWidthClass="max-w-4xl"
+        submitLabel="Save Project"
+        submitting={saveMutation.isPending}
+        onClose={() => {
+          if (dirty && !window.confirm('Discard unsaved changes?')) return;
+          setEditingId(null);
+        }}
+        onSubmit={handleSave}
+        headerExtra={
+          editingId !== 'new' && form.slug ? (
+            <a
+              href={`/work/${form.slug}?preview=1`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 border border-suite-hairline px-3 py-1.5 font-mono text-[10px] uppercase text-suite-accent hover:border-suite-accent"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              <span>Preview</span>
+            </a>
+          ) : null
+        }
+      >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="suite-micro-label mb-1.5 block">Title *</label>
@@ -589,6 +620,7 @@ export default function AdminProjectsPage() {
                 />
               </div>
 
+              {/* Image uploads only (no video on projects) */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <MediaField
                   label="Poster Image"
@@ -602,31 +634,150 @@ export default function AdminProjectsPage() {
                   onChange={(a) => updateField('heroStill', a)}
                   typeFilter="image"
                 />
-                <MediaField
-                  label="Project Video (Optional)"
-                  value={form.videoAsset}
-                  onChange={(a) => updateField('videoAsset', a)}
-                  typeFilter="video"
-                />
-                <MediaField
-                  label="Hover Preview Clip (Desktop, Optional)"
-                  value={form.previewClip}
-                  onChange={(a) => updateField('previewClip', a)}
-                  typeFilter="video"
-                />
               </div>
 
-              {/* Stills Gallery */}
+              {form.category === 'Restoration' ? (
+                <div className="space-y-4 border border-suite-accent/40 bg-suite-bg p-4">
+                  <div>
+                    <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-suite-accent">
+                      Restoration Spotlight (Before / After &amp; Notes)
+                    </h3>
+                    <p className="mt-1 text-xs text-suite-muted">
+                      Upload separate Archival Scan and Restored Master stills for the Home Restoration Spotlight.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <MediaField
+                      label="Before Image (Archival Scan)"
+                      value={form.restoration?.beforeImage}
+                      onChange={(a) =>
+                        updateField('restoration', { ...form.restoration, beforeImage: a })
+                      }
+                      typeFilter="image"
+                    />
+                    <MediaField
+                      label="After Image (Restored Master)"
+                      value={form.restoration?.afterImage}
+                      onChange={(a) =>
+                        updateField('restoration', { ...form.restoration, afterImage: a })
+                      }
+                      typeFilter="image"
+                    />
+                    <div>
+                      <label className="suite-micro-label mb-1.5 block">Before Label</label>
+                      <input
+                        type="text"
+                        value={form.restoration?.beforeLabel || ''}
+                        onChange={(e) =>
+                          updateField('restoration', {
+                            ...form.restoration,
+                            beforeLabel: e.target.value
+                          })
+                        }
+                        className="w-full border border-suite-hairline bg-suite-surface px-3 py-2 text-xs text-suite-text"
+                      />
+                    </div>
+                    <div>
+                      <label className="suite-micro-label mb-1.5 block">After Label</label>
+                      <input
+                        type="text"
+                        value={form.restoration?.afterLabel || ''}
+                        onChange={(e) =>
+                          updateField('restoration', {
+                            ...form.restoration,
+                            afterLabel: e.target.value
+                          })
+                        }
+                        className="w-full border border-suite-hairline bg-suite-surface px-3 py-2 text-xs text-suite-text"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="suite-micro-label mb-1.5 block">
+                      Restoration Spotlight Summary
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Archival and classic film restoration grading — rescuing faded colour channels..."
+                      value={form.restoration?.summary || ''}
+                      onChange={(e) =>
+                        updateField('restoration', {
+                          ...form.restoration,
+                          summary: e.target.value
+                        })
+                      }
+                      className="w-full border border-suite-hairline bg-suite-surface px-3 py-2 text-sm text-suite-text"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="suite-micro-label">Restoration Bullet Notes</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateField('restoration', {
+                            ...form.restoration,
+                            notes: [...(form.restoration?.notes || []), '']
+                          })
+                        }
+                        className="font-mono text-[10px] uppercase text-suite-accent"
+                      >
+                        + Add Note
+                      </button>
+                    </div>
+                    {(form.restoration?.notes || []).map((note, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={note}
+                          placeholder="e.g. Colour rebalancing across aged release prints"
+                          onChange={(e) => {
+                            const next = [...(form.restoration?.notes || [])];
+                            next[idx] = e.target.value;
+                            updateField('restoration', {
+                              ...form.restoration,
+                              notes: next
+                            });
+                          }}
+                          className="flex-1 border border-suite-hairline bg-suite-surface px-3 py-2 text-xs text-suite-text"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateField('restoration', {
+                              ...form.restoration,
+                              notes: (form.restoration?.notes || []).filter((_, i) => i !== idx)
+                            })
+                          }
+                          className="p-2 text-suite-muted hover:text-suite-paradeRed"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Stills Gallery direct multi-upload */}
               <div className="space-y-3 border border-suite-hairline bg-suite-bg p-4">
                 <div className="flex items-center justify-between">
                   <span className="suite-micro-label">Stills Gallery ({form.gallery.length})</span>
-                  <button
-                    type="button"
-                    onClick={() => setGalleryPickerOpen(true)}
-                    className="border border-suite-hairline px-3 py-1 font-mono text-[10px] uppercase text-suite-accent hover:border-suite-accent"
-                  >
-                    + Add Still
-                  </button>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 border border-suite-accent/70 bg-suite-accent/15 px-3 py-1 font-mono text-[10px] uppercase text-suite-text hover:bg-suite-accent/25">
+                    <Upload className="h-3 w-3" />
+                    <span>{uploadingGallery ? 'Uploading...' : '+ Upload Stills'}</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".jpg,.jpeg,.png,.webp,.avif,image/*"
+                      disabled={uploadingGallery}
+                      onChange={handleGalleryUpload}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
                 {form.gallery.length > 0 ? (
                   <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -704,35 +855,7 @@ export default function AdminProjectsPage() {
                   />
                 </div>
               </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 border-t border-suite-hairline px-6 py-4">
-              <button
-                type="button"
-                onClick={() => setEditingId(null)}
-                className="border border-suite-hairline px-4 py-2 font-mono text-[11px] uppercase text-suite-muted hover:text-suite-text"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saveMutation.isPending}
-                className="border border-suite-accent bg-suite-accent/20 px-6 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-suite-text hover:bg-suite-accent/30 disabled:opacity-50"
-              >
-                {saveMutation.isPending ? 'Saving...' : 'Save Project'}
-              </button>
-            </div>
-          </form>
-
-          <MediaPickerModal
-            open={galleryPickerOpen}
-            onClose={() => setGalleryPickerOpen(false)}
-            typeFilter="image"
-            title="Add Still to Gallery"
-            onSelect={(asset) => updateField('gallery', [...form.gallery, asset])}
-          />
-        </div>
-      ) : null}
+      </AdminModal>
     </div>
   );
 }

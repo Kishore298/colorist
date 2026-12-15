@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MediaImage from './MediaImage.jsx';
 
@@ -8,37 +7,10 @@ export default function ProjectCard({
   className = '',
   priority = false
 }) {
-  const [hovered, setHovered] = useState(false);
-  const videoRef = useRef(null);
-
-  const previewUrl = project?.previewClip?.publicUrl || '';
-  const canHoverPreview =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(pointer: fine)').matches &&
-    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-  const handlePointerEnter = () => {
-    if (!canHoverPreview) return;
-    setHovered(true);
-    if (previewUrl && videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
-  };
-
-  const handlePointerLeave = () => {
-    setHovered(false);
-    if (videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
-    }
-  };
-
   return (
     <Link
       to={`/work/${project.slug}`}
       data-cursor="View"
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
       className={`group block ${className}`}
     >
       <div
@@ -49,25 +21,11 @@ export default function ProjectCard({
             asset={project.poster || project.heroStill}
             alt={`${project.title} — ${project.category}`}
             priority={priority}
-            sizes="(max-width: 768px) 100vw, 50vw"
+            sizes="(max-width: 768px) 100vw, 33vw"
             fallbackLabel={project.title}
             className="h-full w-full object-cover"
           />
         </div>
-
-        {hovered && previewUrl ? (
-          <video
-            ref={videoRef}
-            src={previewUrl}
-            muted
-            loop
-            playsInline
-            autoPlay
-            preload="metadata"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-100 transition-opacity duration-500"
-          />
-        ) : null}
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-suite-bg/85 to-transparent" />
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">

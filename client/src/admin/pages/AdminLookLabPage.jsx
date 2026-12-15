@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { apiRequest } from '../../lib/api.js';
 import { useAdmin } from '../AdminContext.jsx';
+import AdminModal from '../components/AdminModal.jsx';
 import MediaField from '../components/MediaField.jsx';
 import SortableList from '../components/SortableList.jsx';
 
@@ -93,7 +94,7 @@ export default function AdminLookLabPage() {
               status: 'published'
             })
           }
-          className="inline-flex items-center gap-2 border border-suite-accent bg-suite-accent/15 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-suite-text"
+          className="inline-flex items-center gap-2 border border-suite-accent bg-suite-accent/15 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-suite-text hover:bg-suite-accent/25"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add Comparison</span>
@@ -145,26 +146,19 @@ export default function AdminLookLabPage() {
         />
       )}
 
-      {editing ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-suite-bg/90 p-4 backdrop-blur-md"
-        >
-          <form
-            onSubmit={handleSave}
-            className="w-full max-w-2xl space-y-5 border border-suite-hairline bg-suite-surface p-6"
-          >
-            <div className="flex items-center justify-between border-b border-suite-hairline pb-3">
-              <h2 className="font-display text-2xl text-suite-text">Look Lab Entry</h2>
-              <button type="button" onClick={() => setEditing(null)}>
-                <X className="h-5 w-5 text-suite-muted" />
-              </button>
-            </div>
-
+      <AdminModal
+        open={Boolean(editing)}
+        title={editing?._id ? 'Edit Look Lab Entry' : 'New Look Lab Entry'}
+        onClose={() => setEditing(null)}
+        onSubmit={handleSave}
+        submitLabel="Save Comparison"
+        submitting={saveMut.isPending}
+      >
+        {editing ? (
+          <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="suite-micro-label mb-1 block">Title *</label>
+                <label className="suite-micro-label mb-1.5 block">Title *</label>
                 <input
                   type="text"
                   required
@@ -174,7 +168,7 @@ export default function AdminLookLabPage() {
                 />
               </div>
               <div>
-                <label className="suite-micro-label mb-1 block">Linked Project (optional)</label>
+                <label className="suite-micro-label mb-1.5 block">Linked Project (optional)</label>
                 <select
                   value={editing.project}
                   onChange={(e) => setEditing({ ...editing, project: e.target.value })}
@@ -189,7 +183,7 @@ export default function AdminLookLabPage() {
                 </select>
               </div>
               <div>
-                <label className="suite-micro-label mb-1 block">Before Label</label>
+                <label className="suite-micro-label mb-1.5 block">Before Label</label>
                 <input
                   type="text"
                   value={editing.beforeLabel}
@@ -198,7 +192,7 @@ export default function AdminLookLabPage() {
                 />
               </div>
               <div>
-                <label className="suite-micro-label mb-1 block">After Label</label>
+                <label className="suite-micro-label mb-1.5 block">After Label</label>
                 <input
                   type="text"
                   value={editing.afterLabel}
@@ -223,37 +217,31 @@ export default function AdminLookLabPage() {
               />
             </div>
 
-            <div>
-              <label className="suite-micro-label mb-1 block">Caption</label>
-              <input
-                type="text"
-                value={editing.caption}
-                onChange={(e) => setEditing({ ...editing, caption: e.target.value })}
-                className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
-              />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label className="suite-micro-label mb-1.5 block">Caption</label>
+                <input
+                  type="text"
+                  value={editing.caption}
+                  onChange={(e) => setEditing({ ...editing, caption: e.target.value })}
+                  className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                />
+              </div>
+              <div>
+                <label className="suite-micro-label mb-1.5 block">Status</label>
+                <select
+                  value={editing.status}
+                  onChange={(e) => setEditing({ ...editing, status: e.target.value })}
+                  className="w-full border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                >
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                </select>
+              </div>
             </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <select
-                value={editing.status}
-                onChange={(e) => setEditing({ ...editing, status: e.target.value })}
-                className="border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
-              >
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-              </select>
-
-              <button
-                type="submit"
-                disabled={saveMut.isPending}
-                className="border border-suite-accent bg-suite-accent/20 px-6 py-2 font-mono text-[11px] uppercase text-suite-text"
-              >
-                {saveMut.isPending ? 'Saving...' : 'Save Comparison'}
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : null}
+          </>
+        ) : null}
+      </AdminModal>
     </div>
   );
 }

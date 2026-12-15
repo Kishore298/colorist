@@ -15,7 +15,7 @@ export default function NotFoundPage() {
             Frame <em className="italic text-suite-accent">offline</em>
           </h1>
           <p className="text-base text-suite-muted">
-            The requested timecode or page could not be located in this suite.
+            The requested page could not be located in this suite.
           </p>
           <Link
             to="/"

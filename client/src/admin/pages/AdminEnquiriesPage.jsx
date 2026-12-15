@@ -47,7 +47,7 @@ export default function AdminEnquiriesPage() {
   const handleSelect = (item) => {
     setSelected(item);
     setNotes(item.notes || '');
-    if (item.status === 'new') {
+    if (item.status === 'unread') {
       updateMut.mutate({ id: item._id, body: { status: 'read' } });
     }
   };
@@ -80,7 +80,7 @@ export default function AdminEnquiriesPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        {['all', 'new', 'read', 'replied', 'archived'].map((st) => (
+        {['all', 'unread', 'read', 'archived'].map((st) => (
           <button
             key={st}
             type="button"
@@ -127,7 +127,7 @@ export default function AdminEnquiriesPage() {
                   <span className="font-display text-xl text-suite-text">{item.name}</span>
                   <span
                     className={`font-mono text-[10px] uppercase ${
-                      item.status === 'new' ? 'text-suite-accent' : 'text-suite-muted'
+                      item.status === 'unread' ? 'text-suite-accent' : 'text-suite-muted'
                     }`}
                   >
                     {item.status}
@@ -170,9 +170,8 @@ export default function AdminEnquiriesPage() {
                     }
                     className="border border-suite-hairline bg-suite-bg px-3 py-1.5 font-mono text-xs text-suite-text"
                   >
-                    <option value="new">New</option>
+                    <option value="unread">Unread</option>
                     <option value="read">Read</option>
-                    <option value="replied">Replied</option>
                     <option value="archived">Archived</option>
                   </select>
                   <button

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import SeoHead from '../components/SeoHead.jsx';
 import { useAboutData, useHomeData } from '../hooks/usePublicApi.js';
 import { shouldPlayIntro } from '../lib/media.js';
@@ -9,24 +9,18 @@ import NumbersToolkitSection from '../sections/NumbersToolkitSection.jsx';
 import PipelineSection from '../sections/PipelineSection.jsx';
 import RestorationSpotlightSection from '../sections/RestorationSpotlightSection.jsx';
 import SelectedWorkSection from '../sections/SelectedWorkSection.jsx';
+import ShowreelsSection from '../sections/ShowreelsSection.jsx';
 import TestimonialsSection from '../sections/TestimonialsSection.jsx';
 
 const OpeningIntro = lazy(() => import('../components/OpeningIntro.jsx'));
-const ShowreelModal = lazy(() => import('../components/ShowreelModal.jsx'));
 
 export default function HomePage() {
   const { data, isLoading } = useHomeData();
   const { data: aboutRes } = useAboutData();
-  const [reelOpen, setReelOpen] = useState(false);
-  const [showIntro, setShowIntro] = useState(() => shouldPlayIntro(null));
+  const [introDismissed, setIntroDismissed] = useState(false);
 
   const settings = data?.settings || null;
-
-  useEffect(() => {
-    if (settings && settings.introEnabled === false) {
-      setShowIntro(false);
-    }
-  }, [settings]);
+  const showIntro = Boolean(settings && shouldPlayIntro(settings) && !introDismissed);
 
   const seoTitle =
     settings?.defaultSeo?.title ||
@@ -51,14 +45,11 @@ export default function HomePage() {
 
       {showIntro ? (
         <Suspense fallback={null}>
-          <OpeningIntro
-            heroPosterUrl={settings?.heroPoster?.publicUrl || ''}
-            onComplete={() => setShowIntro(false)}
-          />
+          <OpeningIntro onComplete={() => setIntroDismissed(true)} />
         </Suspense>
       ) : null}
 
-      <HeroSection settings={settings} onOpenShowreel={() => setReelOpen(true)} />
+      <HeroSection settings={settings} />
 
       {isLoading && !data ? (
         <div className="suite-container py-20 font-mono text-xs uppercase tracking-[0.2em] text-suite-muted">
@@ -66,9 +57,13 @@ export default function HomePage() {
         </div>
       ) : (
         <>
+          <ShowreelsSection showreels={data?.showreels || []} />
           <SelectedWorkSection projects={data?.featuredProjects || []} />
           <LookLabSection items={data?.lookLab || []} />
-          <RestorationSpotlightSection project={data?.restorationSpotlight || null} />
+          <RestorationSpotlightSection
+            projects={data?.restorationSpotlights || []}
+            project={data?.restorationSpotlight || null}
+          />
           <PipelineSection steps={data?.pipeline || []} />
           <NumbersToolkitSection
             stats={settings?.stats || []}
@@ -78,17 +73,6 @@ export default function HomePage() {
           <ContactCtaSection settings={settings} />
         </>
       )}
-
-      {reelOpen ? (
-        <Suspense fallback={null}>
-          <ShowreelModal
-            open={reelOpen}
-            onClose={() => setReelOpen(false)}
-            showreel={data?.primaryShowreel || null}
-            fallbackPoster={settings?.heroPoster || null}
-          />
-        </Suspense>
-      ) : null}
     </>
   );
 }

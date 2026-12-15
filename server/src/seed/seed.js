@@ -259,6 +259,21 @@ async function runSeed() {
       gradingNotes: 'Replace in dashboard.',
       poster: poster._id,
       heroStill: heroStill._id,
+      ...(item.category === 'Restoration'
+        ? {
+            restoration: {
+              beforeLabel: 'Archival Scan',
+              afterLabel: 'Restored Master',
+              summary:
+                'Archival and classic film restoration grading — rescuing faded colour channels into a calibrated theatrical presentation.',
+              notes: [
+                'Colour rebalancing across aged release prints',
+                'Natural skin-tone recovery & highlight roll-off',
+                'Theatrical re-release DCP finishing'
+              ]
+            }
+          }
+        : {}),
       featured: item.featured,
       order: i,
       status: 'published'

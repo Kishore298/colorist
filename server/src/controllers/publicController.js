@@ -34,11 +34,11 @@ export async function getHomeData(_req, res) {
   const [
     settings,
     featuredProjects,
-    restorationSpotlight,
+    restorationSpotlights,
     lookLab,
     pipeline,
     testimonials,
-    primaryShowreel
+    showreels
   ] = await Promise.all([
     getPopulatedSettings(),
     Project.find({ status: 'published', deletedAt: null, featured: true })
@@ -46,12 +46,13 @@ export async function getHomeData(_req, res) {
       .limit(6)
       .populate('poster', MEDIA_PUBLIC_FIELDS)
       .populate('heroStill', MEDIA_PUBLIC_FIELDS)
-      .populate('previewClip', MEDIA_PUBLIC_FIELDS)
       .lean(),
-    Project.findOne({ status: 'published', deletedAt: null, category: 'Restoration' })
+    Project.find({ status: 'published', deletedAt: null, category: 'Restoration' })
       .sort({ featured: -1, order: 1, createdAt: -1 })
       .populate('poster', MEDIA_PUBLIC_FIELDS)
       .populate('heroStill', MEDIA_PUBLIC_FIELDS)
+      .populate('restoration.beforeImage', MEDIA_PUBLIC_FIELDS)
+      .populate('restoration.afterImage', MEDIA_PUBLIC_FIELDS)
       .lean(),
     BeforeAfter.find({ status: 'published' })
       .sort({ order: 1, createdAt: -1 })
@@ -61,7 +62,7 @@ export async function getHomeData(_req, res) {
       .lean(),
     PipelineStep.find().sort({ order: 1, createdAt: 1 }).lean(),
     Testimonial.find({ status: 'published' }).sort({ order: 1, createdAt: -1 }).lean(),
-    Showreel.findOne()
+    Showreel.find()
       .sort({ isPrimary: -1, order: 1, createdAt: -1 })
       .populate('videoAsset', MEDIA_PUBLIC_FIELDS)
       .populate('poster', MEDIA_PUBLIC_FIELDS)
@@ -71,11 +72,13 @@ export async function getHomeData(_req, res) {
   return sendSuccess(res, {
     settings,
     featuredProjects,
-    restorationSpotlight,
+    restorationSpotlight: restorationSpotlights[0] || null,
+    restorationSpotlights,
     lookLab,
     pipeline,
     testimonials,
-    primaryShowreel
+    showreels,
+    primaryShowreel: showreels[0] || null
   });
 }
 
@@ -143,6 +146,8 @@ export async function getProjectBySlug(req, res) {
     .populate('gallery', MEDIA_PUBLIC_FIELDS)
     .populate('videoAsset', MEDIA_PUBLIC_FIELDS)
     .populate('previewClip', MEDIA_PUBLIC_FIELDS)
+    .populate('restoration.beforeImage', MEDIA_PUBLIC_FIELDS)
+    .populate('restoration.afterImage', MEDIA_PUBLIC_FIELDS)
     .populate('seo.ogImage', MEDIA_PUBLIC_FIELDS)
     .lean();
 

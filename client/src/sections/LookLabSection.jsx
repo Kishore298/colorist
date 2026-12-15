@@ -1,13 +1,32 @@
 import { ChevronLeft, ChevronRight, GripVertical } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import MediaImage from '../components/MediaImage.jsx';
 import TimecodeLabel from '../components/TimecodeLabel.jsx';
+import { prefersReducedMotion } from '../lib/media.js';
 
 export default function LookLabSection({ items = [] }) {
   const [index, setIndex] = useState(0);
   const [split, setSplit] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
+  const [paused, setPaused] = useState(false);
   const frameRef = useRef(null);
+
+  useEffect(() => {
+    if (index >= items.length && items.length > 0) {
+      setIndex(0);
+    }
+  }, [items.length, index]);
+
+  // Auto-advance every 3 seconds when multiple comparisons exist
+  useEffect(() => {
+    if (items.length <= 1 || isDragging || paused || prefersReducedMotion()) {
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      setIndex((i) => (i + 1) % items.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [items.length, isDragging, paused]);
 
   const updateFromClientX = useCallback((clientX) => {
     const el = frameRef.current;
@@ -58,11 +77,17 @@ export default function LookLabSection({ items = [] }) {
   };
 
   return (
-    <section className="border-b border-suite-hairline bg-suite-surface/40 py-20 sm:py-28">
+    <section
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      className="border-b border-suite-hairline bg-suite-surface/40 py-20 sm:py-28"
+    >
       <div className="suite-container">
         <div className="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div className="space-y-4">
-            <TimecodeLabel index="03" timecode="00:02:40:18" label="Look Lab" />
+            <TimecodeLabel label="Look Lab" />
             <h2 className="suite-display text-4xl sm:text-6xl">
               Source to <em className="italic text-suite-accent">final grade</em>
             </h2>
@@ -92,7 +117,6 @@ export default function LookLabSection({ items = [] }) {
                   type="button"
                   onClick={() => {
                     setIndex((i) => (i - 1 + items.length) % items.length);
-                    setSplit(50);
                   }}
                   aria-label="Previous comparison"
                   className="inline-flex h-9 w-9 items-center justify-center border border-suite-hairline bg-suite-surface text-suite-text hover:border-suite-accent"
@@ -103,7 +127,6 @@ export default function LookLabSection({ items = [] }) {
                   type="button"
                   onClick={() => {
                     setIndex((i) => (i + 1) % items.length);
-                    setSplit(50);
                   }}
                   aria-label="Next comparison"
                   className="inline-flex h-9 w-9 items-center justify-center border border-suite-hairline bg-suite-surface text-suite-text hover:border-suite-accent"
@@ -114,6 +137,27 @@ export default function LookLabSection({ items = [] }) {
             ) : null}
           </div>
         </div>
+
+        {items.length > 1 ? (
+          <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Look Lab comparisons">
+            {items.map((item, idx) => (
+              <button
+                key={item._id || idx}
+                type="button"
+                role="tab"
+                aria-selected={idx === index}
+                onClick={() => setIndex(idx)}
+                className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                  idx === index
+                    ? 'border-suite-accent bg-suite-accent/15 text-suite-text'
+                    : 'border-suite-hairline bg-suite-surface text-suite-muted hover:text-suite-text'
+                }`}
+              >
+                {String(idx + 1).padStart(2, '0')} · {item.title}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div
           ref={frameRef}

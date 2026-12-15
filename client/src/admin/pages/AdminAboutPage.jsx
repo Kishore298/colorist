@@ -159,34 +159,36 @@ export default function AdminAboutPage() {
                 + Add
               </button>
             </div>
-            {form.competencies.map((c, idx) => (
-              <div key={idx} className="flex gap-2">
-                <input
-                  type="text"
-                  value={c}
-                  onChange={(e) => {
-                    setDirty(true);
-                    const next = [...form.competencies];
-                    next[idx] = e.target.value;
-                    setForm({ ...form, competencies: next });
-                  }}
-                  className="flex-1 border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDirty(true);
-                    setForm({
-                      ...form,
-                      competencies: form.competencies.filter((_, i) => i !== idx)
-                    });
-                  }}
-                  className="p-2 text-suite-muted hover:text-suite-paradeRed"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
+            <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+              {form.competencies.map((c, idx) => (
+                <div key={idx} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={c}
+                    onChange={(e) => {
+                      setDirty(true);
+                      const next = [...form.competencies];
+                      next[idx] = e.target.value;
+                      setForm({ ...form, competencies: next });
+                    }}
+                    className="flex-1 border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDirty(true);
+                      setForm({
+                        ...form,
+                        competencies: form.competencies.filter((_, i) => i !== idx)
+                      });
+                    }}
+                    className="p-2 text-suite-muted hover:text-suite-paradeRed"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Tools */}
@@ -204,34 +206,36 @@ export default function AdminAboutPage() {
                 + Add
               </button>
             </div>
-            {form.tools.map((t, idx) => (
-              <div key={idx} className="flex gap-2">
-                <input
-                  type="text"
-                  value={t}
-                  onChange={(e) => {
-                    setDirty(true);
-                    const next = [...form.tools];
-                    next[idx] = e.target.value;
-                    setForm({ ...form, tools: next });
-                  }}
-                  className="flex-1 border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDirty(true);
-                    setForm({
-                      ...form,
-                      tools: form.tools.filter((_, i) => i !== idx)
-                    });
-                  }}
-                  className="p-2 text-suite-muted hover:text-suite-paradeRed"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
+            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+              {form.tools.map((t, idx) => (
+                <div key={idx} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={t}
+                    onChange={(e) => {
+                      setDirty(true);
+                      const next = [...form.tools];
+                      next[idx] = e.target.value;
+                      setForm({ ...form, tools: next });
+                    }}
+                    className="flex-1 border border-suite-hairline bg-suite-bg px-3 py-2 text-xs text-suite-text"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDirty(true);
+                      setForm({
+                        ...form,
+                        tools: form.tools.filter((_, i) => i !== idx)
+                      });
+                    }}
+                    className="p-2 text-suite-muted hover:text-suite-paradeRed"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

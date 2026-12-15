@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Film, FolderPlus, Inbox, Plus } from 'lucide-react';
+import { ArrowRight, Film, Inbox, Plus, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../../lib/api.js';
 
@@ -51,11 +51,11 @@ export default function AdminOverviewPage() {
             <span>New Project</span>
           </Link>
           <Link
-            to="/admin/media"
+            to="/admin/showreels"
             className="inline-flex items-center gap-2 border border-suite-hairline bg-suite-surface px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-suite-text hover:border-suite-accent"
           >
-            <FolderPlus className="h-3.5 w-3.5" />
-            <span>Upload / Import Media</span>
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Manage Showreels</span>
           </Link>
         </div>
       </div>

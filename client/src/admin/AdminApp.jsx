@@ -6,7 +6,6 @@ import AdminAboutPage from './pages/AdminAboutPage.jsx';
 import AdminEnquiriesPage from './pages/AdminEnquiriesPage.jsx';
 import AdminLoginPage from './pages/AdminLoginPage.jsx';
 import AdminLookLabPage from './pages/AdminLookLabPage.jsx';
-import AdminMediaPage from './pages/AdminMediaPage.jsx';
 import AdminOverviewPage from './pages/AdminOverviewPage.jsx';
 import AdminPipelineTestimonialsPage from './pages/AdminPipelineTestimonialsPage.jsx';
 import AdminProjectsPage from './pages/AdminProjectsPage.jsx';
@@ -38,7 +37,6 @@ function AdminRoutesGate() {
         <Route path="about" element={<AdminAboutPage />} />
         <Route path="pipeline" element={<AdminPipelineTestimonialsPage />} />
         <Route path="enquiries" element={<AdminEnquiriesPage />} />
-        <Route path="media" element={<AdminMediaPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>

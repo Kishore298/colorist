@@ -32,8 +32,8 @@ export async function unregisterPushToken(req, res) {
 }
 
 export async function getUnreadSummary(req, res) {
-  const unreadEnquiries = await Enquiry.countDocuments({ status: 'new' });
-  const recentEnquiries = await Enquiry.find({ status: 'new' })
+  const unreadEnquiries = await Enquiry.countDocuments({ status: 'unread' });
+  const recentEnquiries = await Enquiry.find({ status: 'unread' })
     .sort({ createdAt: -1 })
     .limit(5)
     .select('name projectType status createdAt')

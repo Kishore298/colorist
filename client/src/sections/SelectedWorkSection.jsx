@@ -19,36 +19,22 @@ export default function SelectedWorkSection({ projects = [] }) {
     loadGsapWithScrollTrigger().then(({ gsap }) => {
       if (cancelled || !sectionRef.current) return;
       ctx = gsap.context(() => {
-        cardsRef.current.filter(Boolean).forEach((card, idx) => {
+        cardsRef.current.filter(Boolean).forEach((card) => {
           gsap.fromTo(
             card,
-            { y: 26, opacity: 0 },
+            { y: 20, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.85,
+              duration: 0.75,
               ease: 'power3.out',
               scrollTrigger: {
                 trigger: card,
-                start: 'top 88%',
+                start: 'top 90%',
                 once: true
               }
             }
           );
-
-          // Parallax-lite drift on staggered right-column cards
-          if (idx % 3 !== 0) {
-            gsap.to(card, {
-              yPercent: -4,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: card,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true
-              }
-            });
-          }
         });
       }, sectionRef);
     });
@@ -70,9 +56,9 @@ export default function SelectedWorkSection({ projects = [] }) {
       <div className="suite-container">
         <div className="mb-14 flex flex-col justify-between gap-6 border-b border-suite-hairline pb-8 sm:flex-row sm:items-end">
           <div className="space-y-4">
-            <TimecodeLabel index="02" timecode="00:01:12:08" label="Selected Work" />
+            <TimecodeLabel label="Selected Work" />
             <h2 className="suite-display text-4xl sm:text-6xl">
-              Theatrical &amp; <em className="italic text-suite-accent">restoration</em> reels
+              Theatrical &amp; <em className="italic text-suite-accent">restoration</em> work
             </h2>
           </div>
 
@@ -85,29 +71,22 @@ export default function SelectedWorkSection({ projects = [] }) {
           </Link>
         </div>
 
-        <div className="suite-grid gap-y-14">
-          {projects.slice(0, 6).map((project, idx) => {
-            const isWide = idx % 3 === 0;
-            return (
-              <div
-                key={project._id || project.slug}
-                ref={(el) => {
-                  cardsRef.current[idx] = el;
-                }}
-                className={
-                  isWide
-                    ? 'col-span-4 sm:col-span-8 lg:col-span-7'
-                    : 'col-span-4 sm:col-span-4 lg:col-span-5 lg:mt-16'
-                }
-              >
-                <ProjectCard
-                  project={project}
-                  aspectClass={isWide ? 'aspect-scope' : 'aspect-[4/5]'}
-                  priority={idx < 2}
-                />
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+          {projects.slice(0, 6).map((project, idx) => (
+            <div
+              key={project._id || project.slug}
+              ref={(el) => {
+                cardsRef.current[idx] = el;
+              }}
+              className="flex flex-col"
+            >
+              <ProjectCard
+                project={project}
+                aspectClass="aspect-[4/5]"
+                priority={idx < 3}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>

@@ -245,6 +245,8 @@ export async function findAssetReferences(assetId) {
         { gallery: assetId },
         { videoAsset: assetId },
         { previewClip: assetId },
+        { 'restoration.beforeImage': assetId },
+        { 'restoration.afterImage': assetId },
         { 'seo.ogImage': assetId }
       ]
     })

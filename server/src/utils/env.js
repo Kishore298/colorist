@@ -29,8 +29,9 @@ export const env = {
   clientDistDir: process.env.CLIENT_DIST_DIR
     ? path.resolve(serverRoot, process.env.CLIENT_DIST_DIR)
     : '',
-  mediaDir: path.resolve(serverRoot, process.env.MEDIA_DIR || './media'),
+  mediaDir: path.resolve(serverRoot, process.env.MEDIA_DIR || './uploads'),
   mediaPublicBase: (process.env.MEDIA_PUBLIC_BASE || '/media').replace(/\/+$/, ''),
+  disableNodeMediaServe: parseBoolean(process.env.DISABLE_NODE_MEDIA_SERVE, false),
   adminEmail: process.env.ADMIN_EMAIL || '',
   adminPassword: process.env.ADMIN_PASSWORD || '',
   firebase: {

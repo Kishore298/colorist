@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ProjectCard from '../components/ProjectCard.jsx';
 import SeoHead from '../components/SeoHead.jsx';
 import TimecodeLabel from '../components/TimecodeLabel.jsx';
@@ -20,8 +21,19 @@ const CATEGORIES = [
 const LANGUAGES = ['All', 'Tamil', 'Telugu', 'Malayalam', 'Other'];
 
 export default function WorkPage() {
-  const [category, setCategory] = useState('All');
+  const [searchParams] = useSearchParams();
+  const initialCat = searchParams.get('category');
+  const [category, setCategory] = useState(
+    initialCat && CATEGORIES.includes(initialCat) ? initialCat : 'All'
+  );
   const [language, setLanguage] = useState('All');
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    if (paramCat && CATEGORIES.includes(paramCat)) {
+      setCategory(paramCat);
+    }
+  }, [searchParams]);
   const { data, isLoading } = useProjects({ category, language });
 
   const projects = data?.projects || [];

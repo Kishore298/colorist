@@ -74,16 +74,27 @@ export default function ProjectDetailPage() {
       />
 
       <article>
-        {/* Full-bleed hero frame (image only) */}
+        {/* Full-bleed hero frame (video if uploaded, else still image) */}
         <section className="relative border-b border-suite-hairline bg-suite-bg">
           <div className="relative aspect-scope max-h-[78vh] w-full overflow-hidden bg-suite-surface">
-            <MediaImage
-              asset={heroMedia}
-              alt={project.title}
-              priority
-              fallbackLabel={project.title}
-              className="h-full w-full object-cover"
-            />
+            {project.videoAsset?.publicUrl ? (
+              <video
+                src={project.videoAsset.publicUrl}
+                poster={heroMedia?.publicUrl || undefined}
+                controls
+                preload="metadata"
+                playsInline
+                className="h-full w-full bg-black object-contain"
+              />
+            ) : (
+              <MediaImage
+                asset={heroMedia}
+                alt={project.title}
+                priority
+                fallbackLabel={project.title}
+                className="h-full w-full object-cover"
+              />
+            )}
           </div>
 
           <div className="suite-container py-12 sm:py-16">

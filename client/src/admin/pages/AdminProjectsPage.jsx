@@ -43,6 +43,7 @@ function emptyProjectForm() {
     gradingNotes: '',
     poster: null,
     heroStill: null,
+    videoAsset: null,
     gallery: [],
     restoration: {
       beforeImage: null,
@@ -117,6 +118,7 @@ export default function AdminProjectsPage() {
       gradingNotes: proj.gradingNotes || '',
       poster: proj.poster || null,
       heroStill: proj.heroStill || null,
+      videoAsset: proj.videoAsset || null,
       gallery: proj.gallery || [],
       restoration: {
         beforeImage: proj.restoration?.beforeImage || null,
@@ -184,7 +186,7 @@ export default function AdminProjectsPage() {
       poster: form.poster?._id || null,
       heroStill: form.heroStill?._id || null,
       gallery: (form.gallery || []).map((g) => g._id),
-      videoAsset: null,
+      videoAsset: form.videoAsset?._id || null,
       previewClip: null,
       restoration: {
         beforeImage: form.restoration?.beforeImage?._id || null,
@@ -620,21 +622,28 @@ export default function AdminProjectsPage() {
                 />
               </div>
 
-              {/* Image uploads only (no video on projects) */}
+              {/* Image & optional Video uploads for Movie/Ad/Project cards */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <MediaField
-                  label="Poster Image"
+                  label="Poster / Card Image"
                   value={form.poster}
                   onChange={(a) => updateField('poster', a)}
                   typeFilter="image"
                 />
                 <MediaField
-                  label="Hero Still (2.39:1)"
+                  label="Hero Still"
                   value={form.heroStill}
                   onChange={(a) => updateField('heroStill', a)}
                   typeFilter="image"
                 />
               </div>
+
+              <MediaField
+                label="Project Video Clip (Optional — streams chunk by chunk)"
+                value={form.videoAsset}
+                onChange={(a) => updateField('videoAsset', a)}
+                typeFilter="video"
+              />
 
               {form.category === 'Restoration' ? (
                 <div className="space-y-4 border border-suite-accent/40 bg-suite-bg p-4">

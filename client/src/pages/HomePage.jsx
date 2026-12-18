@@ -11,6 +11,7 @@ import RestorationSpotlightSection from '../sections/RestorationSpotlightSection
 import SelectedWorkSection from '../sections/SelectedWorkSection.jsx';
 import ShowreelsSection from '../sections/ShowreelsSection.jsx';
 import TestimonialsSection from '../sections/TestimonialsSection.jsx';
+import AdsSection from '../sections/AdsSection.jsx';
 
 const OpeningIntro = lazy(() => import('../components/OpeningIntro.jsx'));
 
@@ -58,7 +59,8 @@ export default function HomePage() {
       ) : (
         <>
           <ShowreelsSection showreels={data?.showreels || []} />
-          <SelectedWorkSection projects={data?.featuredProjects || []} />
+          <SelectedWorkSection projects={data?.movieProjects || data?.featuredProjects || []} />
+          <AdsSection projects={data?.adProjects || []} />
           <LookLabSection items={data?.lookLab || []} />
           <RestorationSpotlightSection
             projects={data?.restorationSpotlights || []}

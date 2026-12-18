@@ -16,6 +16,7 @@ import { validate } from './middleware/validate.js';
 import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import mediaRoutes from './routes/mediaRoutes.js';
+import { createMediaStreamRouter } from './routes/mediaStreamRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import seoRoutes from './routes/seoRoutes.js';
@@ -53,18 +54,26 @@ export function createApp() {
     })
   );
 
-  app.use(compression());
+  app.use(
+    compression({
+      filter(req, res) {
+        if (req.path.startsWith(env.mediaPublicBase)) return false;
+        return compression.filter(req, res);
+      }
+    })
+  );
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use(cookieParser());
 
-  // Ensure media directories exist for local/dev usage
+  // Ensure local upload directories exist
   fs.mkdirSync(env.mediaDir, { recursive: true });
   fs.mkdirSync(path.join(env.mediaDir, 'incoming'), { recursive: true });
   fs.mkdirSync(path.join(env.mediaDir, 'placeholders'), { recursive: true });
 
-  // Serve media locally (in MilesWeb prod, Apache serves /media directly)
-  if (!env.isProd) {
+  // Serve chunked 206 video streaming + static media from local upload folder
+  if (!env.disableNodeMediaServe) {
+    app.use(env.mediaPublicBase, createMediaStreamRouter());
     app.use(
       env.mediaPublicBase,
       express.static(env.mediaDir, {

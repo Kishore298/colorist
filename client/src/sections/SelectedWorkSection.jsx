@@ -56,17 +56,17 @@ export default function SelectedWorkSection({ projects = [] }) {
       <div className="suite-container">
         <div className="mb-14 flex flex-col justify-between gap-6 border-b border-suite-hairline pb-8 sm:flex-row sm:items-end">
           <div className="space-y-4">
-            <TimecodeLabel label="Selected Work" />
+            <TimecodeLabel label="Movies" />
             <h2 className="suite-display text-4xl sm:text-6xl">
-              Theatrical &amp; <em className="italic text-suite-accent">restoration</em> work
+              Theatrical <em className="italic text-suite-accent">feature</em> films
             </h2>
           </div>
 
           <Link
-            to="/work"
+            to="/work?category=Feature"
             className="inline-flex items-center gap-2 border border-suite-hairline bg-suite-surface px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-suite-text transition-colors hover:border-suite-accent"
           >
-            <span>Full filmography</span>
+            <span>All filmography</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -82,6 +82,7 @@ export default function SelectedWorkSection({ projects = [] }) {
             >
               <ProjectCard
                 project={project}
+                variant="movie"
                 aspectClass="aspect-[4/5]"
                 priority={idx < 3}
               />

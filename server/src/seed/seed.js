@@ -92,16 +92,28 @@ async function ensurePlaceholderAsset(sharpLib, { key, width, height, label, sub
 }
 
 const REAL_PROJECTS = [
-  { title: 'Then Chennai', category: 'Feature', language: 'Tamil', role: 'DI Colorist', featured: true },
+  // Featured Movies (6 exact titles)
   { title: 'YOLO', category: 'Feature', language: '', role: 'DI Colorist', featured: true },
-  { title: 'Varnajalam', category: 'Feature', language: 'Tamil', role: 'DI Colorist', featured: true },
-  { title: 'Unarvugal Thodarkathai', category: 'Feature', language: 'Tamil', role: 'DI Colorist', featured: false },
-  { title: 'Pulavar', category: 'Feature', language: '', role: 'DI Colorist', featured: false },
-  { title: 'Dev Paaru', category: 'Feature', language: '', role: 'DI Colorist', featured: false },
+  { title: 'Pulavar', category: 'Feature', language: '', role: 'DI Colorist', featured: true },
   { title: 'Njaan Ippo Yentha Cheyya', category: 'Feature', language: 'Malayalam', role: 'DI Colorist', featured: true },
-  { title: 'Moondram Pirai', category: 'Restoration', language: 'Tamil', role: 'Restoration Colorist', featured: true },
-  { title: 'Vettaiyaadu Vilaiyaadu', category: 'Restoration', language: 'Tamil', role: 'Restoration Colorist', featured: true },
+  { title: 'Unarvugal Thodarkathai', category: 'Feature', language: 'Tamil', role: 'DI Colorist', featured: true },
+  { title: 'Dev Paaru', category: 'Feature', language: '', role: 'DI Colorist', featured: true },
+  { title: 'Then Chennai', category: 'Feature', language: 'Tamil', role: 'DI Colorist', featured: true },
+  // Additional Features
+  { title: 'Varnajalam', category: 'Feature', language: 'Tamil', role: 'DI Colorist', featured: false },
+  // Ads / Commercials (7 exact titles)
+  { title: 'Havells', category: 'Commercial', language: '', role: 'Colorist', featured: true },
+  { title: 'Lenskart', category: 'Commercial', language: '', role: 'Colorist', featured: true },
+  { title: 'Kongu Thanga Maaligai', category: 'Commercial', language: 'Tamil', role: 'Colorist', featured: true },
+  { title: 'Delta Holidays', category: 'Commercial', language: '', role: 'Colorist', featured: true },
+  { title: 'Mitra', category: 'Commercial', language: '', role: 'Colorist', featured: true },
+  { title: 'IOB', category: 'Commercial', language: '', role: 'Colorist', featured: true },
+  { title: 'Kyn', category: 'Commercial', language: '', role: 'Colorist', featured: true },
+  // Restorations
+  { title: 'Moondram Pirai', category: 'Restoration', language: 'Tamil', role: 'Restoration Colorist', featured: false },
+  { title: 'Vettaiyaadu Vilaiyaadu', category: 'Restoration', language: 'Tamil', role: 'Restoration Colorist', featured: false },
   { title: 'Narasimha Naidu', category: 'Restoration', language: 'Telugu', role: 'Restoration Colorist', featured: false },
+  // Web Series & Music Videos
   { title: 'MOM&ME', category: 'Web Series', language: '', role: 'DI Colorist', featured: false },
   { title: 'YaaChe', category: 'Web Series', language: '', role: 'DI Colorist', featured: false },
   { title: 'Biryani Anthem', category: 'Music Video', language: '', role: 'Colorist', featured: false },
@@ -226,13 +238,12 @@ async function runSeed() {
   for (let i = 0; i < REAL_PROJECTS.length; i += 1) {
     const item = REAL_PROJECTS[i];
     const slug = slugify(item.title);
-    const existing = await Project.findOne({ slug });
-    if (existing) continue;
+    const isCommercial = item.category === 'Commercial';
 
     const poster = await ensurePlaceholderAsset(sharpLib, {
       key: `project-${slug}-poster`,
-      width: 1200,
-      height: 1500,
+      width: isCommercial ? 1600 : 1200,
+      height: isCommercial ? 900 : 1500,
       label: item.title.toUpperCase(),
       sublabel: `${item.category.toUpperCase()} — REPLACE IN DASHBOARD`,
       alt: `${item.title} placeholder poster`,
@@ -242,12 +253,21 @@ async function runSeed() {
     const heroStill = await ensurePlaceholderAsset(sharpLib, {
       key: `project-${slug}-still`,
       width: 1920,
-      height: 804,
+      height: isCommercial ? 1080 : 804,
       label: item.title.toUpperCase(),
-      sublabel: '2.39:1 STILL PLACEHOLDER — REPLACE IN DASHBOARD',
+      sublabel: `${isCommercial ? '16:9' : '2.39:1'} STILL PLACEHOLDER — REPLACE IN DASHBOARD`,
       alt: `${item.title} placeholder still`,
       warmAccent: true
     });
+
+    const existing = await Project.findOne({ slug });
+    if (existing) {
+      await Project.updateOne(
+        { _id: existing._id },
+        { $set: { featured: item.featured, order: i } }
+      );
+      continue;
+    }
 
     await Project.create({
       title: item.title,

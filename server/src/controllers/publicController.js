@@ -33,7 +33,8 @@ export async function getHomeData(_req, res) {
 
   const [
     settings,
-    featuredProjects,
+    movieProjects,
+    adProjects,
     restorationSpotlights,
     lookLab,
     pipeline,
@@ -41,11 +42,27 @@ export async function getHomeData(_req, res) {
     showreels
   ] = await Promise.all([
     getPopulatedSettings(),
-    Project.find({ status: 'published', deletedAt: null, featured: true })
+    Project.find({
+      status: 'published',
+      deletedAt: null,
+      category: 'Feature',
+      featured: true
+    })
       .sort({ order: 1, createdAt: -1 })
       .limit(6)
       .populate('poster', MEDIA_PUBLIC_FIELDS)
       .populate('heroStill', MEDIA_PUBLIC_FIELDS)
+      .populate('videoAsset', MEDIA_PUBLIC_FIELDS)
+      .lean(),
+    Project.find({
+      status: 'published',
+      deletedAt: null,
+      category: 'Commercial'
+    })
+      .sort({ order: 1, createdAt: -1 })
+      .populate('poster', MEDIA_PUBLIC_FIELDS)
+      .populate('heroStill', MEDIA_PUBLIC_FIELDS)
+      .populate('videoAsset', MEDIA_PUBLIC_FIELDS)
       .lean(),
     Project.find({ status: 'published', deletedAt: null, category: 'Restoration' })
       .sort({ featured: -1, order: 1, createdAt: -1 })
@@ -71,7 +88,9 @@ export async function getHomeData(_req, res) {
 
   return sendSuccess(res, {
     settings,
-    featuredProjects,
+    featuredProjects: movieProjects,
+    movieProjects,
+    adProjects,
     restorationSpotlight: restorationSpotlights[0] || null,
     restorationSpotlights,
     lookLab,
@@ -108,7 +127,7 @@ export async function getProjects(req, res) {
     .sort({ order: 1, createdAt: -1 })
     .populate('poster', MEDIA_PUBLIC_FIELDS)
     .populate('heroStill', MEDIA_PUBLIC_FIELDS)
-    .populate('previewClip', MEDIA_PUBLIC_FIELDS)
+    .populate('videoAsset', MEDIA_PUBLIC_FIELDS)
     .lean();
 
   return sendSuccess(res, { projects });
